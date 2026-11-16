@@ -1,7 +1,10 @@
 package dev.zenithknight.mcmods.entitytoggles.mixins;
 
+import dev.zenithknight.mcmods.entitytoggles.CustomPanic;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -11,7 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.Set;
 
 @Mixin(LivingEntity.class)
-public class LivingEntityMixin {
+public class LivingEntityMixin implements CustomPanic {
+    private int panicTime;
     @Inject(method = "isPushable", at = @At("HEAD"), cancellable = true)
     public void isPushable(CallbackInfoReturnable<Boolean> cir) {
         LivingEntity entity = ((LivingEntity)(Object)this);
@@ -47,5 +51,16 @@ public class LivingEntityMixin {
             entity.removeTag("resetPose");
             entity.setPose(Pose.STANDING);
         }
+    }
+    @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
+    private void readAdditionalSaveDataMixin(ValueInput input, CallbackInfo ci){
+        this.panicTime = ((LivingEntity)(Object)this).tickCount + input.getIntOr("panic_time", 0);
+    }
+    @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
+    protected void addAdditionalSaveDataMixin(ValueOutput output, CallbackInfo ci) {
+        output.putInt("panic_time", Math.max(this.panicTime - ((LivingEntity)(Object)this).tickCount, 0));
+    }
+    public int getPanicTime(){
+        return this.panicTime;
     }
 }

@@ -2,9 +2,8 @@ package dev.zenithknight.mcmods.entitytoggles;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTabOutput;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
@@ -74,6 +73,8 @@ public class EntityToggles implements ModInitializer {
     @Override
     public void onInitialize() {
         CreativeModeTabEvents.modifyOutputEvent(OP_BLOCKS).register(EntityToggles::modifyEntries);
+        CommandRegistrationCallback.EVENT.register((dispatcher, context, _) -> QuickLootCommand.register(dispatcher, context));
+        CommandRegistrationCallback.EVENT.register((dispatcher, context, _) -> WarpCommand.register(dispatcher, context));
     }
     public static ItemStack createStack(String string, HolderLookup.Provider registries) {
         ItemInput result = null;
