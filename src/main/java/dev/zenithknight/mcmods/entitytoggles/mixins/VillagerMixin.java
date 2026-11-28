@@ -1,12 +1,9 @@
 package dev.zenithknight.mcmods.entitytoggles.mixins;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.stats.Stats;
-import net.minecraft.tags.ItemTags;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.goal.*;
@@ -25,7 +22,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.UUID;
 
@@ -71,14 +67,28 @@ public abstract class VillagerMixin extends AbstractVillager {
 //            return isBaby;
 //        }
 //    }
-    @Inject(method = "mobInteract", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/npc/villager/Villager;setUnhappy()V"))
-    private void babyInteractions(Player player, InteractionHand interactionHand, CallbackInfoReturnable<InteractionResult> cir) {
+//    @Inject(method = "mobInteract", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/npc/villager/Villager;setUnhappy()V"))
+//    private void babyInteractions(Player player, InteractionHand interactionHand, CallbackInfoReturnable<InteractionResult> cir) {
+//        Villager villager = (Villager) (Object) this;
+//        if (!villager.level().isClientSide()) {
+//            ServerLevel level = (ServerLevel) villager.level();
+//            if (level.getGameRules().get(BABY_VILLAGER_INTERACT)) {
+//                player.awardStat(Stats.TALKED_TO_VILLAGER);
+//            }
+//        }
+//    }
+    @ModifyExpressionValue(method = "mobInteract", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/npc/villager/Villager;isBaby()Z"))
+    private boolean babyInteractions(boolean original) {
         Villager villager = (Villager) (Object) this;
         if (!villager.level().isClientSide()) {
             ServerLevel level = (ServerLevel) villager.level();
             if (level.getGameRules().get(BABY_VILLAGER_INTERACT)) {
-                player.awardStat(Stats.TALKED_TO_VILLAGER);
+                return false;
+            } else {
+                return original;
             }
+        } else {
+            return original;
         }
     }
 

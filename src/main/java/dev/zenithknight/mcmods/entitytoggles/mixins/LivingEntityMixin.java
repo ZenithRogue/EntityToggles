@@ -63,4 +63,11 @@ public class LivingEntityMixin implements CustomPanic {
     public int getPanicTime(){
         return this.panicTime;
     }
+    @Inject(method = "canBeSeenAsEnemy", at = @At("HEAD"), cancellable = true)
+    public void canBeSeenAsEnemy(CallbackInfoReturnable<Boolean> cir) {
+        LivingEntity entity = (LivingEntity) (Object) this;
+        if (entity.entityTags().contains("targetable")){
+            cir.setReturnValue(true);
+        }
+    }
 }

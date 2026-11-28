@@ -24,6 +24,7 @@
     "ThrownEggMixin",
     "ThrownEnderpearlMixin",
     "VillagerMixin",
+    "WitchMixin",
     "block.CoralBlockMixin",
     "block.CoralFanBlockMixin",
     "block.CoralPlantBlockMixin",
