@@ -5,6 +5,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.apache.logging.log4j.core.tools.picocli.CommandLine;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -66,7 +67,7 @@ public class LivingEntityMixin implements CustomPanic {
     @Inject(method = "canBeSeenAsEnemy", at = @At("HEAD"), cancellable = true)
     public void canBeSeenAsEnemy(CallbackInfoReturnable<Boolean> cir) {
         LivingEntity entity = (LivingEntity) (Object) this;
-        if (entity.entityTags().contains("targetable")){
+        if (entity.entityTags().contains("targetable")) {
             cir.setReturnValue(true);
         }
     }

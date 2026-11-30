@@ -14,6 +14,11 @@ import static dev.zenithknight.mcmods.entitytoggles.EntityToggles.CHICKENS_LAY_E
 
 @Mixin(Chicken.class)
 public class ChickenMixin {
+//    @Inject(method = "registerGoals",at = @At("HEAD"))
+//    private void registerGoalsMixin(CallbackInfo ci) {
+//        ((Chicken) (Object) this).getGoalSelector().addGoal(0, new ItemSearchGoal((Chicken) (Object) this));
+//    }
+
     @WrapOperation(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/animal/chicken/Chicken;dropFromGiftLootTable(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/resources/ResourceKey;Ljava/util/function/BiConsumer;)Z"))
     public boolean layEgg(Chicken chicken, ServerLevel serverLevel, ResourceKey resourceKey, BiConsumer biConsumer, Operation<Boolean> original){
         if ((serverLevel.getGameRules().get(CHICKENS_LAY_EGGS) || chicken.entityTags().contains("layEggs")) && !chicken.entityTags().contains("noEggs")) {
